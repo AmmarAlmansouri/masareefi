@@ -13,6 +13,20 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Align the Kotlin stdlib artifacts to a single version. Plugins compiled with
+// different Kotlin versions otherwise pull in both `kotlin-stdlib` (1.8.x) and
+// the old split `kotlin-stdlib-jdk7` / `kotlin-stdlib-jdk8` (1.7.x) artifacts,
+// which causes "Duplicate class" errors at build time.
+subprojects {
+    configurations.all {
+        resolutionStrategy {
+            force "org.jetbrains.kotlin:kotlin-stdlib:1.8.10"
+            force "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.10"
+            force "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.10"
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
