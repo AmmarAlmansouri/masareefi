@@ -139,4 +139,19 @@ class AppConstants {
     Icons.savings_rounded,
     Icons.fitness_center_rounded,
   ];
+
+  /// Resolves a stored icon code point back to its const [IconData].
+  ///
+  /// Icons are persisted by code point, so they are resolved through the
+  /// const palette rather than constructing `IconData` dynamically. Dynamic
+  /// `IconData(...)` construction breaks icon tree-shaking in release builds.
+  static IconData iconForCodePoint(int codePoint) {
+    for (final icon in paletteIcons) {
+      if (icon.codePoint == codePoint) return icon;
+    }
+    for (final seed in defaultCategories) {
+      if (seed.icon.codePoint == codePoint) return seed.icon;
+    }
+    return Icons.category_rounded;
+  }
 }
