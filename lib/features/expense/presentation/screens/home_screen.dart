@@ -41,8 +41,8 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('مصاريفي'),
         actions: [
           IconButton(
-            tooltip: 'التقرير الشهري',
-            icon: const Icon(Icons.picture_as_pdf_rounded),
+            tooltip: 'التقارير',
+            icon: const Icon(Icons.assessment_rounded),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const ReportScreen()),
@@ -114,6 +114,11 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
+                  // In RTL the first page (current month) sits on the left and
+                  // older months extend to the right, so the right arrow (>) to
+                  // the previous month and the left arrow (<) to the next month
+                  // match the standard RTL navigation flow.
+                  reverse: true,
                   itemCount: months.length,
                   onPageChanged: (index) {
                     if (index >= 0 && index < months.length) {
