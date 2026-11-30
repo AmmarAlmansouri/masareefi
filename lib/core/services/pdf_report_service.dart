@@ -20,6 +20,7 @@ class PdfReportService {
     required List<Expense> expenses,
     required List<ExpenseCategory> categories,
     required String currencyCode,
+    String title = 'تقرير مصاريفي الشهري',
   }) async {
     final regular = await _font('assets/fonts/Cairo-Regular.ttf');
     final bold = await _font('assets/fonts/Cairo-Bold.ttf');
@@ -36,7 +37,7 @@ class PdfReportService {
         build: (context) => [
           // -- Header ---------------------------------------------------------
           pw.Text(
-            'تقرير مصاريفي الشهري',
+            title,
             style: pw.TextStyle(
                 font: bold, fontSize: 22, color: PdfColors.teal900),
           ),
