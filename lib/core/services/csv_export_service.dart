@@ -23,7 +23,10 @@ class CsvExportService {
         ],
     ];
 
-    return const ListToCsvConverter().convert(rows);
+    // Prepend the UTF-8 byte order mark so spreadsheets (especially Excel)
+    // detect the file as UTF-8 and render Arabic text correctly instead of
+    // showing mojibake / "strange symbols".
+    return '\uFEFF${const ListToCsvConverter().convert(rows)}';
   }
 
   String _categoryName(int id, List<ExpenseCategory> categories) {

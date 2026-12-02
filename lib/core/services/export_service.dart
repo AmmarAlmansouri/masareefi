@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -17,7 +18,7 @@ class ExportService {
   Future<void> shareCsv(String content, String filename) async {
     final dir = await getTemporaryDirectory();
     final file = File(p.join(dir.path, filename));
-    await file.writeAsString(content);
+    await file.writeAsString(content, encoding: utf8);
     await Share.shareXFiles([XFile(file.path)], text: filename);
   }
 }
