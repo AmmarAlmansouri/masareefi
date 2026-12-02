@@ -38,7 +38,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مصاريفي'),
+        title: const Align(
+          alignment: Alignment.centerRight,
+          child: Text('مصاريفي'),
+        ),
         actions: [
           IconButton(
             tooltip: 'التقارير',
