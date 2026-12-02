@@ -29,10 +29,10 @@ class PdfReportService {
 
     doc.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
-        textDirection: pw.TextDirection.rtl,
         pageTheme: const pw.PageTheme(
+          pageFormat: PdfPageFormat.a4,
           margin: pw.EdgeInsets.all(32),
+          textDirection: pw.TextDirection.rtl,
         ),
         build: (context) => [
           // -- Header ---------------------------------------------------------
