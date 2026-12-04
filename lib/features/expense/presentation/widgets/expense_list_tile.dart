@@ -12,6 +12,8 @@ class ExpenseListTile extends StatelessWidget {
   final String currencyCode;
   final VoidCallback onTap;
   final VoidCallback onDelete;
+  final Future<bool> Function() onConfirmDismiss;
+  final VoidCallback onDismissed;
 
   const ExpenseListTile({
     super.key,
@@ -20,6 +22,8 @@ class ExpenseListTile extends StatelessWidget {
     required this.currencyCode,
     required this.onTap,
     required this.onDelete,
+    required this.onConfirmDismiss,
+    required this.onDismissed,
   });
 
   @override
@@ -34,7 +38,8 @@ class ExpenseListTile extends StatelessWidget {
     return Dismissible(
       key: ValueKey(expense.id),
       direction: DismissDirection.endToStart,
-      onDismissed: (_) => onDelete(),
+      confirmDismiss: (_) => onConfirmDismiss(),
+      onDismissed: (_) => onDismissed(),
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),

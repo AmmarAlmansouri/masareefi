@@ -203,13 +203,15 @@ class _MonthDashboard extends StatelessWidget {
                   builder: (_) => AddEditExpenseScreen(expense: expense),
                 ),
               ),
-              onDelete: () => _confirmDelete(context, expense),
+              onDelete: () => _deleteWithConfirm(context, expense),
+              onConfirmDismiss: () => _confirmDelete(context, expense),
+              onDismissed: () => _deleteExpense(context, expense),
             ),
       ],
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, Expense expense) async {
+  Future<bool> _confirmDelete(BuildContext context, Expense expense) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -228,8 +230,17 @@ class _MonthDashboard extends StatelessWidget {
       ),
     );
 
-    if (confirmed == true && expense.id != null && context.mounted) {
-      await context.read<ExpenseCubit>().deleteExpense(expense.id!);
+    return confirmed ?? false;
+  }
+
+  Future<void> _deleteExpense(BuildContext context, Expense expense) async {
+    if (expense.id == null || !context.mounted) return;
+    await context.read<ExpenseCubit>().deleteExpense(expense.id!);
+  }
+
+  Future<void> _deleteWithConfirm(BuildContext context, Expense expense) async {
+    if (await _confirmDelete(context, expense) && context.mounted) {
+      await _deleteExpense(context, expense);
     }
   }
 }
