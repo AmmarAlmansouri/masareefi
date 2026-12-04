@@ -267,23 +267,10 @@ class _FilterPanel extends StatelessWidget {
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              FilterChip(
-                label: const Text('الكل'),
-                selected: !filter.hasCategoryFilter,
-                onSelected: (_) => onToggleCategory(null),
-              ),
-              for (final category in categories)
-                FilterChip(
-                  avatar: CategoryAvatar(category: category, radius: 10),
-                  label: Text(category.name),
-                  selected: filter.includesCategory(category.id ?? -1),
-                  onSelected: (_) => onToggleCategory(category.id),
-                ),
-            ],
+          _CategoryMultiSelect(
+            filter: filter,
+            categories: categories,
+            onToggleCategory: onToggleCategory,
           ),
         ],
       ),
@@ -334,6 +321,96 @@ class _FilterPanel extends StatelessWidget {
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
+/// Compact multi-select for the report category filter. Keeps the filter panel
+/// small by showing the current selection in a dropdown-style button instead of
+/// a wrapping list of chips.
+class _CategoryMultiSelect extends StatelessWidget {
+  final ReportFilter filter;
+  final List<ExpenseCategory> categories;
+  final ValueChanged<int?> onToggleCategory;
+
+  const _CategoryMultiSelect({
+    required this.filter,
+    required this.categories,
+    required this.onToggleCategory,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return MenuAnchor(
+      menuChildren: [
+        CheckboxMenuButton(
+          value: !filter.hasCategoryFilter,
+          closeOnActivate: false,
+          onChanged: (_) => onToggleCategory(null),
+          child: const Text('الكل'),
+        ),
+        for (final category in categories)
+          CheckboxMenuButton(
+            value: filter.includesCategory(category.id ?? -1),
+            closeOnActivate: false,
+            onChanged: (_) => onToggleCategory(category.id),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CategoryAvatar(category: category, radius: 10),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    category.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+      builder: (context, controller, child) {
+        return OutlinedButton.icon(
+          onPressed: () {
+            if (controller.isOpen) {
+              controller.close();
+            } else {
+              controller.open();
+            }
+          },
+          icon: const Icon(Icons.category_rounded),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  _label(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(
+                Icons.arrow_drop_down_rounded,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _label() {
+    if (filter.categoryIds.isEmpty) return 'الكل';
+    if (filter.categoryIds.length == 1) {
+      final id = filter.categoryIds.first;
+      for (final category in categories) {
+        if (category.id == id) return category.name;
+      }
+    }
+    return '${filter.categoryIds.length} فئات';
+  }
+}
+
 class _ExpenseRow extends StatelessWidget {
   final Expense expense;
   final ExpenseCategory? category;
@@ -350,6 +427,7 @@ class _ExpenseRow extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
         leading: CategoryAvatar(category: category),
         title: Text(category?.name ?? 'فئة',
