@@ -51,6 +51,7 @@ class ExpenseListTile extends StatelessWidget {
         child: Icon(Icons.delete_rounded, color: theme.colorScheme.error),
       ),
       child: Card(
+        margin: const EdgeInsets.symmetric(vertical: 4),
         child: ListTile(
           leading: CategoryAvatar(category: category),
           title: Text(category?.name ?? 'فئة',

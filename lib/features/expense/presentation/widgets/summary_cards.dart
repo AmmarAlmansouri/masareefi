@@ -26,23 +26,31 @@ class SummaryCards extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SummaryCard(
-          label: totalLabel,
-          value: Formatters.currency(summary.total, currencyCode),
-          icon: Icons.wallet_rounded,
-          color: scheme.primary,
+        Expanded(
+          child: _SummaryCard(
+            label: totalLabel,
+            value: Formatters.currency(summary.total, currencyCode),
+            icon: Icons.wallet_rounded,
+            color: scheme.primary,
+          ),
         ),
-        _SummaryCard(
-          label: 'المعدل اليومي',
-          value: Formatters.currency(summary.dailyAverage, currencyCode),
-          icon: Icons.trending_up_rounded,
-          color: scheme.tertiary,
+        const SizedBox(width: 10),
+        Expanded(
+          child: _SummaryCard(
+            label: 'المعدل اليومي',
+            value: Formatters.currency(summary.dailyAverage, currencyCode),
+            icon: Icons.trending_up_rounded,
+            color: scheme.tertiary,
+          ),
         ),
-        _SummaryCard(
-          label: 'أعلى فئة',
-          value: summary.topCategory?.name ?? '—',
-          icon: summary.topCategory?.icon ?? Icons.category_rounded,
-          color: summary.topCategory?.color ?? scheme.secondary,
+        const SizedBox(width: 10),
+        Expanded(
+          child: _SummaryCard(
+            label: 'أعلى فئة',
+            value: summary.topCategory?.name ?? '—',
+            icon: summary.topCategory?.icon ?? Icons.category_rounded,
+            color: summary.topCategory?.color ?? scheme.secondary,
+          ),
         ),
       ],
     );
@@ -66,32 +74,30 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(height: 10),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ],
-          ),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(height: 10),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ],
         ),
       ),
     );
