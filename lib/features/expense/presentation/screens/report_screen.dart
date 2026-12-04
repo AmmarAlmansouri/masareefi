@@ -223,59 +223,124 @@ class _FilterPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          OutlinedButton.icon(
-            onPressed: () => _pickDateRange(context),
-            icon: const Icon(Icons.date_range_rounded),
-            label: Text(
-              '${Formatters.shortDate(filter.from)} — '
-              '${Formatters.shortDate(filter.to)}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          Expanded(
+            child: _PeriodSelect(
+              filter: filter,
+              expenses: expenses,
+              onPreset: onPreset,
+              onDateRange: onDateRange,
             ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            'الفترة',
-            style: theme.textTheme.labelLarge
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final preset in _presets())
-                ChoiceChip(
-                  label: Text(preset.label),
-                  selected: _sameDay(filter.from, preset.from) &&
-                      _sameDay(filter.to, preset.to),
-                  onSelected: (_) => onPreset(preset),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'الفئات',
-            style: theme.textTheme.labelLarge
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 6),
-          _CategoryMultiSelect(
-            filter: filter,
-            categories: categories,
-            onToggleCategory: onToggleCategory,
+          const SizedBox(width: 8),
+          Expanded(
+            child: _CategoryMultiSelect(
+              filter: filter,
+              categories: categories,
+              onToggleCategory: onToggleCategory,
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Compact single-select for the report date range. Shows the current period
+/// in a dropdown-style button with quick presets plus a custom range option.
+class _PeriodSelect extends StatelessWidget {
+  final ReportFilter filter;
+  final List<Expense> expenses;
+  final ValueChanged<_DatePreset> onPreset;
+  final ValueChanged<DateTimeRange> onDateRange;
+
+  const _PeriodSelect({
+    required this.filter,
+    required this.expenses,
+    required this.onPreset,
+    required this.onDateRange,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final presets = _presets();
+    _DatePreset? selectedPreset;
+    for (final preset in presets) {
+      if (_matches(preset)) {
+        selectedPreset = preset;
+        break;
+      }
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'الفترة',
+          style: theme.textTheme.labelLarge
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 6),
+        MenuAnchor(
+          menuChildren: [
+            for (final preset in presets)
+              MenuItemButton(
+                onPressed: () => onPreset(preset),
+                trailingIcon:
+                    _matches(preset) ? const Icon(Icons.check_rounded) : null,
+                child: Text(preset.label),
+              ),
+            MenuItemButton(
+              onPressed: () => _pickDateRange(context),
+              trailingIcon: selectedPreset == null
+                  ? const Icon(Icons.check_rounded)
+                  : null,
+              child: const Text('مخصص'),
+            ),
+          ],
+          builder: (context, controller, child) {
+            return OutlinedButton.icon(
+              onPressed: () {
+                if (controller.isOpen) {
+                  controller.close();
+                } else {
+                  controller.open();
+                }
+              },
+              icon: const Icon(Icons.date_range_rounded),
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      selectedPreset?.label ?? _rangeLabel(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_drop_down_rounded,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  String _rangeLabel() =>
+      '${Formatters.shortDate(filter.from)} — ${Formatters.shortDate(filter.to)}';
+
+  bool _matches(_DatePreset preset) =>
+      _sameDay(filter.from, preset.from) && _sameDay(filter.to, preset.to);
 
   Future<void> _pickDateRange(BuildContext context) async {
     final range = await showDateRangePicker(
@@ -339,63 +404,74 @@ class _CategoryMultiSelect extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return MenuAnchor(
-      menuChildren: [
-        CheckboxMenuButton(
-          value: !filter.hasCategoryFilter,
-          closeOnActivate: false,
-          onChanged: (_) => onToggleCategory(null),
-          child: const Text('الكل'),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'الفئات',
+          style: theme.textTheme.labelLarge
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
-        for (final category in categories)
-          CheckboxMenuButton(
-            value: filter.includesCategory(category.id ?? -1),
-            closeOnActivate: false,
-            onChanged: (_) => onToggleCategory(category.id),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CategoryAvatar(category: category, radius: 10),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    category.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+        const SizedBox(height: 6),
+        MenuAnchor(
+          menuChildren: [
+            CheckboxMenuButton(
+              value: !filter.hasCategoryFilter,
+              closeOnActivate: false,
+              onChanged: (_) => onToggleCategory(null),
+              child: const Text('الكل'),
             ),
-          ),
-      ],
-      builder: (context, controller, child) {
-        return OutlinedButton.icon(
-          onPressed: () {
-            if (controller.isOpen) {
-              controller.close();
-            } else {
-              controller.open();
-            }
-          },
-          icon: const Icon(Icons.category_rounded),
-          label: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  _label(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+            for (final category in categories)
+              CheckboxMenuButton(
+                value: filter.includesCategory(category.id ?? -1),
+                closeOnActivate: false,
+                onChanged: (_) => onToggleCategory(category.id),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CategoryAvatar(category: category, radius: 10),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        category.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Icon(
-                Icons.arrow_drop_down_rounded,
-                color: theme.colorScheme.onSurfaceVariant,
+          ],
+          builder: (context, controller, child) {
+            return OutlinedButton.icon(
+              onPressed: () {
+                if (controller.isOpen) {
+                  controller.close();
+                } else {
+                  controller.open();
+                }
+              },
+              icon: const Icon(Icons.category_rounded),
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      _label(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(
+                    Icons.arrow_drop_down_rounded,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
               ),
-            ],
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ],
     );
   }
 
